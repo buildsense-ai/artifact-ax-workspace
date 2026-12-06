@@ -120,11 +120,10 @@ docs/              # vision, collaboration architecture, page contract,
 
 ## Docs
 
-- [Vision and boundaries](docs/01-vision-and-boundaries.md)
-- [Collaboration architecture](docs/02-collaboration-architecture.md)
-- [Page contract](docs/03-page-contract.md)
-- [CatsCo platform context](docs/04-cats-company-context.md)
 - [Open questions](docs/05-open-questions.md)
 - [Defect register](docs/06-defect-register.md)
 - [ADR 0002: Yjs over Runtime State](docs/adr/0002-yjs-over-runtime-state.md)
-- [Roadmap](docs/roadmap.md) · [References](docs/references.md)
+- [Roadmap](docs/roadmap.md)
+
+Platform contracts live in code: `packages/contract` (envelopes, manifest v4, bounds) and
+`packages/runtime-client` (frame bridge, runtime ops, standalone HTTP bridge).

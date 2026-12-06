@@ -42,7 +42,7 @@ these are the underlying *questions*; that file is the action list.
   anything where attribution matters. Products should decide whether guests
   can write at all.
 - The launch-code exchange endpoint is modeled, not verified against the
-  gateway implementation (see `04-cats-company-context.md` assumptions).
+  gateway implementation (see `packages/runtime-client/src/identity.ts`).
 
 ## Agent-side writes
 
