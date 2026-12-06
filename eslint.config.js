@@ -1,7 +1,7 @@
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
-// Architecture boundaries enforced as lint rules (formerly prose in AGENTS.md / docs/01).
+// Architecture boundaries enforced as lint rules (formerly prose rules in AGENTS.md and docs).
 const forbiddenEverywhere = [
   { name: 'y-websocket', message: 'Yjs syncs through Runtime State; no collab server (ADR 0002).' },
   { name: 'y-webrtc', message: 'Yjs syncs through Runtime State; no collab server (ADR 0002).' },
