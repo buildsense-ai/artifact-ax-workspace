@@ -10,7 +10,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
-      - run: pnpm -r run typecheck
-      - run: pnpm -r run lint
-      - run: pnpm build
+      - run: pnpm check
