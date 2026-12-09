@@ -7,9 +7,9 @@ why it matters, how to verify/fix. Status date: 2026-09-30.
 
 | # | Defect | Why it matters | Verify / fix |
 |---|--------|----------------|--------------|
-| P0-1 | **No real deployment has ever run** | Everything is "correct by design" on the wire the mock approximates; frame-bridge handshake, identity exchange, real CAS, task dispatch, event ordering are unverified | Deploy `apps/demo-spa` as an artifact version; run the checklist in `docs/02` + `05` end-to-end on the gateway |
+| P0-1 | **No real deployment has ever run** | Everything is "correct by design" on the wire the mock approximates; frame-bridge handshake, identity exchange, real CAS, task dispatch, event ordering are unverified | Deploy `apps/demo-spa` as an artifact version; exercise frame-bridge handshake, identity exchange, runtime connect/state/events, task submit and the result loop end-to-end on the gateway |
 | P0-2 | **Bot write scope unverified** | The entire agent-colleague model assumes bots can write `agent:*`, `presence:*`, `journal:*` (and `result:*` outside a run). If `resolveAgentAccess`/`PutArtifactRuntimeStateForRun` scopes writes to an active run, reactive colleagues can't exist | Read `cats-company/server/artifact_runtime.go` access paths; test a bot PUT on each namespace during and outside a run |
-| P0-3 | **`collab:` doc has no checkpoint rotation** | 300KB value cap is a hard ceiling; annotations/proposals/journal grow forever. Long-lived rooms will hit it and writes start failing | Implement `collab:<room>:gen-<n>` generations (designed; `docs/02` + roadmap) + GC/retention for stale entities |
+| P0-3 | **`collab:` doc has no checkpoint rotation** | 300KB value cap is a hard ceiling; annotations/proposals/journal grow forever. Long-lived rooms will hit it and writes start failing | Implement `collab:<room>:gen-<n>` generations (designed; see roadmap) + GC/retention for stale entities |
 | P0-4 | **JEV never called the real API** | Stub-verified only. If the real `v1/systemone` envelope differs, every verdict silently becomes `abstain` — graceful but dead | One real-key call via `jev.config.json` + sidecar; assert `verdict` ∈ {allow,flag} on a known-good document |
 
 ## P1 — structural (works, but semantics are approximations)
@@ -62,7 +62,7 @@ why it matters, how to verify/fix. Status date: 2026-09-30.
 
 ## Next-action order
 
-1. P0-1 deploy run (checklist in `docs/02` task/result section + `05`)
+1. P0-1 deploy run (checklist in P0-1 above)
 2. P0-2 bot write-scope test — can veto the colleague design, test first
 3. P0-3 checkpoint rotation design doc → implement
 4. P0-4 one real JEV call

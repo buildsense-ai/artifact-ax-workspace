@@ -68,6 +68,35 @@ describe('HttpRuntimeSession', () => {
     expect(events).toEqual(['agent:note:w-1']);
   });
 
+  it('delivers re-sent events once and routes task.rejected to rejection handlers', async () => {
+    const events = [
+      { contract_version: 'catsco.artifact-runtime-event.v2', event_id: 7, type: 'state.updated', namespace: 'journal', key: 'journal:a' },
+      { contract_version: 'catsco.artifact-runtime-event.v2', event_id: 8, type: 'task.rejected', data: { request_id: 'req-12345678', code: 'bad', message: 'no' } },
+    ];
+    // The backend re-sends the same batch on every poll.
+    vi.stubGlobal('fetch', fakeFetch({ 'events?': { events, cursor: 8 } }));
+    const session = new HttpRuntimeSession({ identity: IDENTITY });
+    const seen: number[] = [];
+    const rejected: unknown[] = [];
+    session.onTaskRejected((r) => rejected.push(r));
+    await session.eventsSubscribe((event) => seen.push(event.event_id));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    session.close();
+    expect(seen).toEqual([7]);
+    expect(rejected).toHaveLength(1);
+  });
+
+  it('paces polling when the backend answers instantly instead of holding the long poll', async () => {
+    const fetchMock = fakeFetch({ 'events?': { events: [], cursor: 0 } });
+    vi.stubGlobal('fetch', fetchMock);
+    const session = new HttpRuntimeSession({ identity: IDENTITY });
+    await session.eventsSubscribe(() => {});
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    session.close();
+    expect(fetchMock.mock.calls.length).toBeGreaterThan(0);
+    expect(fetchMock.mock.calls.length).toBeLessThan(50);
+  });
+
   it('openHttpSession returns null when no bridge exists', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('connection refused'); }));
     const session = await openHttpSession({ identity: IDENTITY });
